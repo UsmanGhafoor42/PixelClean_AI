@@ -41,11 +41,20 @@ export function buildMetadata({
       siteName: siteConfig.name,
       title: fullTitle,
       description,
+      images: [
+        {
+          url: absoluteUrl("/icon-512.png"),
+          width: 512,
+          height: 512,
+          alt: siteConfig.name,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
+      images: [absoluteUrl("/icon-512.png")],
       ...(siteConfig.twitterHandle
         ? { creator: siteConfig.twitterHandle }
         : {}),

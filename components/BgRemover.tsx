@@ -49,7 +49,10 @@ type CanvasSize = {
 };
 
 const maxFileBytes = 25 * 1024 * 1024;
-const imglyAssetPath = "/imgly/background-removal/";
+// Prefer self-hosted assets when present; otherwise use the matching IMG.LY CDN package.
+const imglyAssetPath =
+  process.env.NEXT_PUBLIC_IMGLY_PUBLIC_PATH ||
+  "https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/";
 const acceptedTypes = new Set([
   "image/jpeg",
   "image/jpg",
@@ -85,7 +88,7 @@ const backdropOptions: Array<{
   { id: "checker", label: "Checker", swatch: "checkerboard" },
   { id: "white", label: "White", swatch: "bg-white" },
   { id: "dark", label: "Graphite", swatch: "bg-slate-900" },
-  { id: "brand", label: "Brand", swatch: "bg-emerald-100" },
+  { id: "brand", label: "Brand", swatch: "bg-sky-100" },
 ];
 
 function formatBytes(bytes: number) {
@@ -135,7 +138,7 @@ function backdropClass(backdrop: PreviewBackdrop) {
   }
 
   if (backdrop === "brand") {
-    return "bg-emerald-100";
+    return "bg-sky-100";
   }
 
   return "checkerboard";
@@ -473,10 +476,9 @@ export default function BgRemover() {
       setProgress(8);
       setStatus("Preparing the background removal model.");
 
-      const imglyPublicPath = new URL(
-        imglyAssetPath,
-        window.location.origin,
-      ).toString();
+      const imglyPublicPath = imglyAssetPath.startsWith("http")
+        ? imglyAssetPath
+        : new URL(imglyAssetPath, window.location.origin).toString();
       let cutoutBlob: Blob;
 
       try {
@@ -724,8 +726,66 @@ export default function BgRemover() {
     void commitEditedCanvas();
   }
 
+  const actionsRef = useRef({
+    handleFile,
+    processImage,
+    downloadImage,
+    clearImage,
+    openResultEditor,
+  });
+  actionsRef.current = {
+    handleFile,
+    processImage,
+    downloadImage,
+    clearImage,
+    openResultEditor,
+  };
+
+  useEffect(() => {
+    const api = {
+      async loadSample(url = "/test-subject.png") {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const name = url.split("/").pop() || "sample.png";
+        const sample = new File([blob], name, {
+          type: blob.type || "image/png",
+        });
+        actionsRef.current.handleFile(sample);
+        return { name: sample.name, size: sample.size, type: sample.type };
+      },
+      process: () => {
+        void actionsRef.current.processImage();
+      },
+      download: () => {
+        void actionsRef.current.downloadImage();
+      },
+      clear: () => {
+        actionsRef.current.clearImage();
+      },
+      openEditor: () => {
+        actionsRef.current.openResultEditor();
+      },
+    };
+
+    (window as Window & { __PIXELCLEAN__?: typeof api }).__PIXELCLEAN__ = api;
+
+    return () => {
+      delete (window as Window & { __PIXELCLEAN__?: typeof api }).__PIXELCLEAN__;
+    };
+  }, []);
+
   return (
     <>
+      <div
+        data-testid="pixelclean-studio"
+        data-stage={stage}
+        data-status={status}
+        data-has-file={file ? "1" : "0"}
+        data-has-result={resultBlob ? "1" : "0"}
+        data-format={format}
+        data-busy={busy ? "1" : "0"}
+        hidden
+      />
       <section className="overflow-hidden rounded-lg border border-border bg-card shadow-soft-panel">
         <div className="grid gap-0 xl:grid-cols-[minmax(0,0.95fr)_minmax(340px,0.45fr)]">
           <div className="min-w-0 border-b border-border p-4 sm:p-5 xl:border-b-0 xl:border-r">
@@ -733,8 +793,8 @@ export default function BgRemover() {
               className={cn(
                 "relative flex min-h-[230px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors",
                 isDragging
-                  ? "border-primary bg-emerald-50"
-                  : "border-border bg-muted/50 hover:border-primary/70 hover:bg-emerald-50/60",
+                  ? "border-brand-accent bg-sky-50"
+                  : "border-border bg-muted/50 hover:border-brand-accent/70 hover:bg-sky-50/60",
               )}
               onClick={() => inputRef.current?.click()}
               onDragEnter={(event) => {

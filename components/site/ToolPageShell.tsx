@@ -31,10 +31,10 @@ export function ToolPageShell({
         <Badge variant="outline" className="mb-4 bg-card">
           {eyebrow}
         </Badge>
-        <h1 className="max-w-3xl text-4xl font-semibold leading-tight text-foreground">
+        <h1 className="max-w-3xl text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
           {title}
         </h1>
-        <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
+        <p className="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
           {description}
         </p>
 

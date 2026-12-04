@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/site/BrandLogo";
 import { footerNav, siteConfig } from "@/lib/site";
 
 export function Footer() {
@@ -6,10 +7,10 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border bg-card">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:px-8">
         <div>
-          <p className="text-lg font-semibold text-foreground">{siteConfig.name}</p>
-          <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
+          <BrandLogo />
+          <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">
             Free browser-based background removal and image export tools for
             creators, sellers, and marketers.
           </p>
@@ -37,7 +38,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    className="text-sm text-muted-foreground transition-colors hover:text-brand-accent"
                   >
                     {link.label}
                   </Link>

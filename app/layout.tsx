@@ -22,6 +22,17 @@ export const metadata: Metadata = {
       "free background removal",
     ],
   }),
+  icons: {
+    icon: [
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/favicon-circle.png", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    shortcut: ["/favicon-32.png"],
+  },
+  applicationName: siteConfig.name,
+  themeColor: "#001B44",
 };
 
 export default function RootLayout({

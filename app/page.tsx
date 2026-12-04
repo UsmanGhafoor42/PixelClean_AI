@@ -72,11 +72,11 @@ export default function Home() {
                 <BadgeCheck size={14} aria-hidden="true" />
                 Free online studio
               </Badge>
-              <h1 className="text-4xl font-semibold leading-tight text-foreground">
+              <h1 className="text-3xl font-semibold leading-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
                 Free AI background remover for product photos, portraits, and
                 transparent PNGs
               </h1>
-              <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
                 PixelClean AI removes image backgrounds in your browser, lets
                 you restore edges, preview cutouts, and export optimized PNG,
                 WebP, or JPEG files for listings, design work, and social posts.
@@ -133,14 +133,15 @@ export default function Home() {
             </CardContent>
           </Card>
 
-          <Card className="border-black/20 bg-primary text-primary-foreground">
+          <Card className="border-primary/20 bg-primary text-primary-foreground">
             <CardHeader>
               <CardTitle className="text-white">Export Notes</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 text-sm leading-6">
+            <CardContent className="grid gap-3 text-sm leading-6 text-white/90">
               {exportFormats.map((format) => (
                 <p key={format.id}>
-                  <strong>{format.label}</strong> {format.detail}
+                  <strong className="text-sky-300">{format.label}</strong>{" "}
+                  {format.detail}
                 </p>
               ))}
             </CardContent>
