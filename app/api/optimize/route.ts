@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
+import { rateLimitHeaders, rateLimitOptimize } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -17,6 +18,18 @@ function clampQuality(value: number) {
 }
 
 export async function POST(request: NextRequest) {
+  const limited = await rateLimitOptimize(request);
+
+  if (!limited.success) {
+    return NextResponse.json(
+      {
+        error:
+          "Optimize rate limit reached. Please wait a moment before exporting again.",
+      },
+      { status: 429, headers: rateLimitHeaders(limited) },
+    );
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get("image");
@@ -25,20 +38,23 @@ export async function POST(request: NextRequest) {
     const quality = clampQuality(Number(formData.get("quality") || 92));
 
     if (!(file instanceof File)) {
-      return NextResponse.json({ error: "No image uploaded." }, { status: 400 });
+      return NextResponse.json(
+        { error: "No image uploaded." },
+        { status: 400, headers: rateLimitHeaders(limited) },
+      );
     }
 
     if (!file.type.startsWith("image/")) {
       return NextResponse.json(
         { error: "Only image uploads are supported." },
-        { status: 415 },
+        { status: 415, headers: rateLimitHeaders(limited) },
       );
     }
 
     if (file.size > maxUploadBytes) {
       return NextResponse.json(
         { error: "Processed image is too large for optimization (max 120 MB)." },
-        { status: 413 },
+        { status: 413, headers: rateLimitHeaders(limited) },
       );
     }
 
@@ -67,13 +83,14 @@ export async function POST(request: NextRequest) {
       headers: {
         "Cache-Control": "no-store",
         "Content-Type": contentType,
+        ...rateLimitHeaders(limited),
       },
     });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
       { error: "Image optimization failed." },
-      { status: 500 },
+      { status: 500, headers: rateLimitHeaders(limited) },
     );
   }
 }

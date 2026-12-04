@@ -1,0 +1,4 @@
+# Replace with the exact line from your Google AdSense account after approval.
+# Format: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# Example placeholder (do not submit AdSense until this matches your publisher ID):
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
